@@ -5272,6 +5272,7 @@ export interface components {
             status: string;
             /** Format: decimal */
             total_price: string | null;
+            readonly currency: string;
             /** Format: date-time */
             created_at: string;
         };
@@ -6493,6 +6494,7 @@ export interface components {
             stay: string;
             /** Format: decimal */
             total_price: string | null;
+            readonly currency: string;
             /** Format: date-time */
             created_at: string;
         };
