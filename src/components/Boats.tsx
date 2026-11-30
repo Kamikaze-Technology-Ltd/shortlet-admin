@@ -84,7 +84,7 @@ export default function Boats({ owner = "" }: { owner?: string }) {
                       <Badge tone="blue">Shortlet Stay</Badge>
                     )}
                   </Td>
-                  <Td className="whitespace-nowrap">{money(c.hourly_rate)} <span className="text-xs text-muted">/ hour</span></Td>
+                  <Td className="whitespace-nowrap">{money(c.hourly_rate, c.currency)} <span className="text-xs text-muted">/ hour</span></Td>
                   <Td>
                     {c.charter_count ? (
                       <Link href={`/charters?boat=${c.slug}`} className="font-medium text-brand-900 hover:underline">{c.charter_count}</Link>

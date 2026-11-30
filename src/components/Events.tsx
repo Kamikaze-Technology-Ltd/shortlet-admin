@@ -49,7 +49,7 @@ function EventList() {
                   <Td className="whitespace-nowrap">{dateTime(e.starts_at)}</Td>
                   <Td>{e.organiser_email ?? <Badge tone="blue">Shortlet Stay</Badge>}</Td>
                   <Td>{e.stats.sold} / {e.stats.capacity}</Td>
-                  <Td>{money(e.stats.revenue)}</Td>
+                  <Td>{money(e.stats.revenue, e.currency)}</Td>
                   <Td><StatusBadge status={e.status} /></Td>
                 </tr>
               ))}

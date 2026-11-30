@@ -26,6 +26,7 @@ import {
   Ticket,
   UserRound,
   Users,
+  Gift,
 } from "lucide-react";
 import { adminApi, areaLabel, authApi, canOpen, isSuperAdmin, supportApi } from "@/lib/api";
 
@@ -48,6 +49,7 @@ const NAV: { section?: string; items: { href: string; label: string; icon: typeo
       { href: "/hotels", label: "Hotels & rooms", icon: Hotel },
       { href: "/bookings", label: "Bookings", icon: CalendarDays },
       { href: "/payments", label: "Payments", icon: CreditCard, badge: "refunds" },
+      { href: "/referrals", label: "Referrals", icon: Gift },
       { href: "/reviews", label: "Reviews", icon: Star },
       { href: "/events", label: "Events", icon: PartyPopper },
       { href: "/amenities", label: "Amenities", icon: Sparkles },

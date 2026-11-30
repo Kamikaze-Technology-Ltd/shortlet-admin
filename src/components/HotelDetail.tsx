@@ -249,7 +249,7 @@ function Rooms({ hotel }: { hotel: Hotel }) {
                 </div>
               </Td>
               <Td>{r.max_guests}</Td>
-              <Td>{money(r.base_price)}</Td>
+              <Td>{money(r.base_price, r.currency)}</Td>
               <Td>{r.images.length}</Td>
               <Td>
                 <div className="flex flex-wrap gap-1">

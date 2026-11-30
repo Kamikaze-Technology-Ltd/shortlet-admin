@@ -2846,6 +2846,8 @@ export interface components {
         };
         /** @description A boat on a listing. */
         BoatCard: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly slug: string;
             /** @description e.g. Ocean Pearl */
             readonly name: string;
@@ -2869,6 +2871,8 @@ export interface components {
         };
         /** @description A boat on a listing. */
         BoatDetail: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly slug: string;
             /** @description e.g. Ocean Pearl */
             readonly name: string;
@@ -2920,6 +2924,8 @@ export interface components {
         };
         /** @description A boat as its host (or Shortlet Stay staff) edits it. Only staff can suspend or restore a boat. */
         BoatManage: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly slug: string;
             /** @description e.g. Ocean Pearl */
             name: string;
@@ -2998,6 +3004,8 @@ export interface components {
         BoatTypeEnum: "yacht" | "speedboat" | "catamaran" | "party_boat" | "pontoon" | "sailboat";
         /** @description Limit related-object choices to the request user's own properties/units. */
         Booking: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly id: number;
             readonly reference: string;
             unit: string;
@@ -3208,6 +3216,8 @@ export interface components {
         };
         /** @description A car on a listing. */
         CarCard: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description e.g. Toyota */
@@ -3246,6 +3256,8 @@ export interface components {
         };
         /** @description A car on a listing. */
         CarDetail: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description e.g. Toyota */
@@ -3300,6 +3312,8 @@ export interface components {
         };
         /** @description A car as its host (or Shortlet Stay staff) edits it. Only staff can suspend or restore a car. */
         CarManage: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description e.g. Toyota */
@@ -3492,6 +3506,7 @@ export interface components {
             whatsapp: string;
             /** Format: uri */
             whatsapp_url: string;
+            phone: string;
         };
         /** @description A chat as the visitor sees it. `token` lets a visitor without an account come back to it. */
         Conversation: {
@@ -3844,6 +3859,8 @@ export interface components {
         DriverOptionEnum: "self_drive" | "with_driver" | "either";
         /** @description An event on a listing. */
         EventCard: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description One line shown on listing cards. */
@@ -3871,6 +3888,8 @@ export interface components {
         };
         /** @description An event on a listing. */
         EventDetail: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description One line shown on listing cards. */
@@ -3894,6 +3913,8 @@ export interface components {
             readonly ticket_types: components["schemas"]["TicketType"][];
         };
         EventManage: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly slug: string;
             title: string;
             /** @description One line shown on listing cards. */
@@ -3965,6 +3986,8 @@ export interface components {
          *     account of the portal's type (guest, host or event organiser); a known one is signed in.
          */
         GoogleAuthRequest: {
+            /** @description A friend's referral code. A code that doesn't exist is ignored. */
+            referral_code?: string;
             /** @description The ID token (JWT) Google gives the browser. */
             credential: string;
             /** @default guest */
@@ -5265,7 +5288,57 @@ export interface components {
             /** @description e.g. the bank reference. */
             note?: string;
         };
+        ReferralRow: {
+            readonly id: number;
+            /** @description First name and last initial. */
+            readonly name: string;
+            readonly status: "signed_up" | "qualified" | "paid";
+            readonly status_label: string;
+            /** Format: decimal */
+            readonly reward_amount: string;
+            readonly reward_currency: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly qualified_at: string | null;
+        };
+        ReferralSummary: {
+            code: string;
+            link: string;
+            /** Format: decimal */
+            reward_amount: string;
+            reward_currency: string;
+            signed_up: number;
+            qualified: number;
+            /** Format: decimal */
+            earned: string;
+            /** Format: decimal */
+            paid: string;
+            referrals: components["schemas"]["ReferralRow"][];
+        };
+        StaffReferral: {
+            readonly id: number;
+            readonly code: string;
+            readonly status: "signed_up" | "qualified" | "paid";
+            readonly status_label: string;
+            readonly referrer_name: string;
+            readonly referrer_email: string;
+            readonly referred_name: string;
+            readonly referred_email: string;
+            /** Format: decimal */
+            readonly reward_amount: string;
+            readonly reward_currency: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly qualified_at: string | null;
+            /** Format: date-time */
+            readonly paid_at: string | null;
+        };
+
         RegisterRequest: {
+            /** @description A friend's referral code. A code that doesn't exist is ignored. */
+            referral_code?: string;
             /**
              * Email address
              * Format: email
@@ -5383,6 +5456,8 @@ export interface components {
          */
         RentalStatusEnum: "pending" | "confirmed" | "declined" | "cancelled" | "expired";
         Reservation: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly reference: string;
             readonly unit: components["schemas"]["ReservationUnit"];
             readonly stay_type: components["schemas"]["StayTypeEnum"];
@@ -5512,6 +5587,7 @@ export interface components {
         StaffAreaEnum: "users" | "stays" | "cars" | "cruises" | "events" | "payments" | "support";
         /** @description A boat with its host and how busy it is. Edit it through /dashboard/boats/. */
         StaffBoat: {
+            readonly currency: string;
             readonly slug: string;
             /** @description e.g. Ocean Pearl */
             readonly name: string;
@@ -5552,6 +5628,7 @@ export interface components {
         };
         /** @description A car with its host and how busy it is. Edit it through /dashboard/cars/. */
         StaffCar: {
+            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description e.g. Toyota */
@@ -6018,6 +6095,8 @@ export interface components {
         };
         /** @description A ticket as buyers see it. */
         TicketType: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly id: number;
             readonly name: string;
             readonly description: string;
@@ -6130,6 +6209,8 @@ export interface components {
          */
         TransmissionEnum: "automatic" | "manual";
         UnitDetail: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly id: number;
             slug: string;
             name: string;
@@ -6200,6 +6281,8 @@ export interface components {
             position?: number;
         };
         UnitList: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly id: number;
             slug: string;
             name: string;
@@ -6229,6 +6312,8 @@ export interface components {
         };
         /** @description Limit related-object choices to the request user's own properties/units. */
         UnitManage: {
+            /** @description ISO currency of the prices: the listing's country's. */
+            readonly currency: string;
             readonly id: number;
             property: string;
             name: string;

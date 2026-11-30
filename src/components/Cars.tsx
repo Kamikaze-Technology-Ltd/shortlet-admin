@@ -84,7 +84,7 @@ export default function Cars({ owner = "" }: { owner?: string }) {
                       <Badge tone="blue">Shortlet Stay</Badge>
                     )}
                   </Td>
-                  <Td className="whitespace-nowrap">{money(c.daily_rate)} <span className="text-xs text-muted">/ day</span></Td>
+                  <Td className="whitespace-nowrap">{money(c.daily_rate, c.currency)} <span className="text-xs text-muted">/ day</span></Td>
                   <Td>
                     {c.rental_count ? (
                       <Link href={`/rentals?car=${c.slug}`} className="font-medium text-brand-900 hover:underline">{c.rental_count}</Link>

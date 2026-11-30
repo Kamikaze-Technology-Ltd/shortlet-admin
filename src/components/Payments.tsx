@@ -47,7 +47,7 @@ function BookingPayments({ filters, page, setPage }: ListProps) {
     <>
       {summary.data && (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <Stat label="Received" value={money(summary.data.received)} hint="Successful, less refunds due" tone="good" />
+          <Stat label="Received" value={money(summary.data.received, list.data?.results[0]?.currency)} hint="Successful, less refunds due" tone="good" />
           <Stat label="Successful" value={summary.data.successful} />
           <Stat label="Failed" value={summary.data.failed} />
           <Stat label="Not completed" value={summary.data.not_completed} />

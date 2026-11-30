@@ -79,7 +79,7 @@ export default function Overview() {
                   <p className="text-xs text-muted">{b.stay}</p>
                 </Td>
                 <Td><StatusBadge status={b.status} /></Td>
-                <Td>{money(b.total_price)}</Td>
+                <Td>{money(b.total_price, b.currency)}</Td>
               </tr>
             ))}
           </Table>
