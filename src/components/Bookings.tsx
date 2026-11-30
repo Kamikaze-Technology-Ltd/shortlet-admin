@@ -91,7 +91,7 @@ export default function Bookings() {
                     <p className="text-xs text-muted">{b.guests} guest{b.guests === 1 ? "" : "s"}</p>
                   </Td>
                   <Td>
-                    {money(b.total_price)}
+                    {money(b.total_price, b.currency)}
                     {b.is_paid && <p className="text-xs text-emerald-700">Paid</p>}
                     {b.awaiting_payment && <p className="text-xs text-amber-700">Awaiting payment</p>}
                   </Td>
@@ -169,7 +169,7 @@ function BookingDrawer({ booking: b, onChange, onClose }: { booking: Booking; on
           ["Room", b.unit_name],
           ["Stay", stay(b)],
           ["Guests", b.guests],
-          ["Total", <>{money(b.total_price)}{Number(b.discount_amount) > 0 && <span className="text-muted"> (incl. {money(b.discount_amount)} discount)</span>}</>],
+          ["Total", <>{money(b.total_price, b.currency)}{Number(b.discount_amount) > 0 && <span className="text-muted"> (incl. {money(b.discount_amount, b.currency)} discount)</span>}</>],
           ["Payment", b.is_paid ? <Badge tone="green">Paid</Badge> : b.awaiting_payment ? <Badge tone="amber">Awaiting payment</Badge> : "Not paid online"],
           [
             "Cancellation",

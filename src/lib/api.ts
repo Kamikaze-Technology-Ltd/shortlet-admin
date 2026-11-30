@@ -79,6 +79,7 @@ const PAGE_AREAS: [string, StaffArea][] = [
   ["/reviews", "stays"],
   ["/amenities", "stays"],
   ["/payments", "payments"],
+  ["/referrals", "payments"],
   ["/events", "events"],
   ["/cars", "cars"],
   ["/rentals", "cars"],
@@ -298,6 +299,8 @@ export const adminApi = {
   transactions: (params: Params) => api<Page<Transaction>>(`/dashboard/transactions/${qs(params)}`),
   transactionSummary: (params: Params) => api<TransactionSummary>(`/dashboard/transactions/summary/${qs(params)}`),
   markRefunded: (id: number, note: string) => api<Transaction>(`/admin/payments/${id}/mark-refunded/`, { method: "POST", json: { note } }),
+  referrals: (params: Params) => api<Page<S["StaffReferral"]>>(`/admin/referrals/${qs(params)}`),
+  markReferralPaid: (id: number) => api<S["StaffReferral"]>(`/admin/referrals/${id}/mark-paid/`, { method: "POST" }),
   ticketPayments: (params: Params) => api<Page<TicketPayment>>(`/admin/ticket-payments/${qs(params)}`),
   markTicketRefunded: (id: number, note: string) =>
     api<TicketPayment>(`/admin/ticket-payments/${id}/mark-refunded/`, { method: "POST", json: { note } }),
@@ -322,7 +325,7 @@ export const adminApi = {
 export function money(amount: string | number | null | undefined, currency = "NGN") {
   if (amount === null || amount === undefined || amount === "") return "—";
   try {
-    return new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 0 }).format(Number(amount));
+    return new Intl.NumberFormat("en", { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(Number(amount));
   } catch {
     return `${currency} ${Number(amount).toLocaleString()}`;
   }
