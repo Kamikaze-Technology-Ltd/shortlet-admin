@@ -149,7 +149,7 @@ function Detail({ u }: { u: StaffUserDetail }) {
                   <p className="text-xs text-muted">{b.stay}</p>
                 </Td>
                 <Td><StatusBadge status={b.status} /></Td>
-                <Td>{money(b.total_price)}</Td>
+                <Td>{money(b.total_price, b.currency)}</Td>
                 <Td className="whitespace-nowrap">{day(b.created_at)}</Td>
               </tr>
             ))}

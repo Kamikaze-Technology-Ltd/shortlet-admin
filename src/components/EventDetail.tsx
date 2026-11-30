@@ -75,7 +75,7 @@ function Detail({ e }: { e: Event }) {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Stat label="Sold" value={`${e.stats.sold} / ${e.stats.capacity}`} />
         <Stat label="Checked in" value={e.stats.checked_in} />
-        <Stat label="Revenue" value={money(e.stats.revenue)} />
+        <Stat label="Revenue" value={money(e.stats.revenue, e.currency)} />
         <Stat label="Pending orders" value={e.stats.pending_orders} tone={e.stats.pending_orders ? "warn" : undefined} />
         <Stat label="Ticket types" value={e.ticket_types.length} />
       </div>
@@ -100,7 +100,7 @@ function Detail({ e }: { e: Event }) {
                     <p className="font-medium text-brand-950">{t.name}</p>
                     {t.description && <p className="text-xs text-muted">{t.description}</p>}
                   </Td>
-                  <Td>{Number(t.price) ? money(t.price) : <Badge tone="green">Free</Badge>}</Td>
+                  <Td>{Number(t.price) ? money(t.price, e.currency) : <Badge tone="green">Free</Badge>}</Td>
                   <Td>{t.held} / {t.quantity}</Td>
                   <Td>{t.sales_end ? dateTime(t.sales_end) : "Event end"}</Td>
                 </tr>
