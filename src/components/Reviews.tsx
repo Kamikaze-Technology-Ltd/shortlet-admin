@@ -4,9 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Star } from "lucide-react";
-import { adminApi, day } from "@/lib/api";
-import { Badge, Button, Card, Empty, ErrorText, Loading, Page, Pager, Select, Stat, Toolbar } from "./ui";
+import { Eye, EyeOff, MessageSquarePlus, Star } from "lucide-react";
+import { ApiError, adminApi, day } from "@/lib/api";
+import { Badge, Button, Card, Drawer, Empty, ErrorText, Field, inputClass, Loading, Page, Pager, Select, Stat, Toolbar } from "./ui";
 
 const PAGE_SIZE = 20;
 
@@ -17,6 +17,7 @@ export default function Reviews() {
   const [hotel, setHotel] = useState(params.get("hotel") ?? "");
   const [visible, setVisible] = useState<"" | "true" | "false">("");
   const [page, setPage] = useState(1);
+  const [collecting, setCollecting] = useState(false);
   const summary = useQuery({ queryKey: ["review-summary"], queryFn: adminApi.reviewSummary });
   const query = { property__slug: hotel, is_visible: visible, page, page_size: PAGE_SIZE };
   const list = useQuery({ queryKey: ["reviews", query], queryFn: () => adminApi.reviews(query), placeholderData: (prev) => prev });
@@ -35,7 +36,16 @@ export default function Reviews() {
   };
 
   return (
-    <Page title="Reviews" subtitle="What guests say after their stay. Hide a review that breaks the rules: it stops showing and stops counting." wide>
+    <Page
+      title="Reviews"
+      subtitle="What guests say after their stay. Hide a review that breaks the rules: it stops showing and stops counting."
+      wide
+      actions={
+        <Button onClick={() => setCollecting(true)}>
+          <MessageSquarePlus className="size-4" /> Record a guest&apos;s review
+        </Button>
+      }
+    >
       {summary.data && (
         <div className="grid gap-3 sm:grid-cols-3">
           <Stat label="Visible reviews" value={summary.data.count} />
@@ -65,6 +75,7 @@ export default function Reviews() {
                   <span className="font-medium text-brand-950">{r.guest_name}</span>
                   <span className="text-xs text-muted">stayed {r.stayed} · {day(r.created_at)} · {r.booking_reference}</span>
                   {!r.is_visible && <Badge tone="red">Hidden</Badge>}
+                  {r.source === "collected" && <Badge tone="blue">Collected by staff</Badge>}
                 </div>
                 <p className="mt-1 text-sm">
                   <Link href={`/hotels/${r.property_slug}`} className="font-medium text-brand-900 hover:underline">
@@ -93,6 +104,7 @@ export default function Reviews() {
         </ul>
         {list.data && <Pager page={page} count={list.data.count} size={PAGE_SIZE} onPage={setPage} />}
       </Card>
+      {collecting && <CollectReview onClose={() => setCollecting(false)} />}
     </Page>
   );
 }
@@ -105,5 +117,67 @@ function Stars({ label, n }: { label: string; n: number }) {
         <Star key={i} className={`size-3.5 ${i < n ? "fill-gold-400 text-gold-400" : "text-brand-900/20"}`} />
       ))}
     </span>
+  );
+}
+
+/**
+ * A guest who stayed gave their feedback another way (a call, WhatsApp): record it as the review of their stay, in
+ * their words. It's shown as collected by Shortlet Stay. Never write reviews for stays that didn't happen.
+ */
+function CollectReview({ onClose }: { onClose: () => void }) {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState({ booking: "", guest_name: "", hotel_rating: 5, room_rating: 5, comment: "" });
+  const set = <K extends keyof typeof form>(k: K) => (v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const save = useMutation({
+    mutationFn: () => adminApi.collectReview(form),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["reviews"] });
+      queryClient.invalidateQueries({ queryKey: ["review-summary"] });
+      onClose();
+    },
+  });
+  const fields = save.error instanceof ApiError ? save.error.fields : {};
+  const rating = (k: "hotel_rating" | "room_rating") => (
+    <select value={form[k]} onChange={(e) => set(k)(Number(e.target.value))} className={inputClass}>
+      {[5, 4, 3, 2, 1].map((n) => (
+        <option key={n} value={n}>
+          {n} star{n === 1 ? "" : "s"}
+        </option>
+      ))}
+    </select>
+  );
+
+  return (
+    <Drawer
+      title="Record a guest's review"
+      onClose={onClose}
+      footer={
+        <>
+          <Button busy={save.isPending} disabled={!form.booking || !form.comment.trim()} onClick={() => save.mutate()}>
+            Save review
+          </Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+        </>
+      }
+    >
+      <p className="rounded-2xl bg-cream/60 p-4 text-sm text-muted">
+        For a guest who stayed and told you about it another way. Use their booking and their own words; it&apos;s shown as
+        shared with Shortlet Stay. Only real stays: never write a review yourself.
+      </p>
+      {save.error && !Object.keys(fields).length && <ErrorText error={save.error} />}
+      <Field label="Booking reference" error={fields.booking} hint="The stay they reviewed, e.g. SS-ABC123. It must be confirmed and over.">
+        <input value={form.booking} onChange={(e) => set("booking")(e.target.value.toUpperCase())} className={inputClass} />
+      </Field>
+      <Field label="Name to show" error={fields.guest_name} hint='Leave empty for their first name and initial, e.g. "Ada O."'>
+        <input value={form.guest_name} maxLength={60} onChange={(e) => set("guest_name")(e.target.value)} className={inputClass} />
+      </Field>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Hotel" error={fields.hotel_rating}>{rating("hotel_rating")}</Field>
+        <Field label="Room" error={fields.room_rating}>{rating("room_rating")}</Field>
+      </div>
+      <Field label="What they said" error={fields.comment}>
+        <textarea value={form.comment} rows={5} maxLength={2000} onChange={(e) => set("comment")(e.target.value)} className={inputClass} />
+      </Field>
+    </Drawer>
   );
 }
