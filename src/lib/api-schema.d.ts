@@ -276,6 +276,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/referrals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every referral, for staff who look after payments. Mark a reward paid once it's been paid out. */
+        get: operations["admin_referrals_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/referrals/{id}/mark-paid/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Every referral, for staff who look after payments. Mark a reward paid once it's been paid out. */
+        post: operations["admin_referrals_mark_paid_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/rentals/": {
         parameters: {
             query?: never;
@@ -456,6 +490,28 @@ export interface paths {
         get: operations["amenities_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/delete-account/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Delete the signed-in account for good: personal details are removed and it can't sign in again.
+         *
+         *     Refused while the account still has listings, upcoming events or upcoming bookings (the reason says which).
+         *     Past bookings and payments stay on record for the hosts and for accounting.
+         */
+        post: operations["auth_delete_account_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1050,6 +1106,26 @@ export interface paths {
         put?: never;
         /** @description Called on returning from checkout with Paystack's ?reference= (our tx_ref). */
         post: operations["charters_verify_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/currency/rates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Exchange rates for showing prices in the guest's currency. Prices are only converted for display: guests pay
+         *     in the listing's currency.
+         */
+        get: operations["currency_rates_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1835,6 +1911,27 @@ export interface paths {
         patch: operations["dashboard_reviews_partial_update"];
         trace?: never;
     };
+    "/api/dashboard/reviews/collect/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Record a review a guest gave outside the site (a call, WhatsApp) for their real, finished stay.
+         *
+         *     Shown publicly as collected by Shortlet Stay. Only for stays that happened: never make reviews up.
+         */
+        post: operations["dashboard_reviews_collect_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/reviews/summary/": {
         parameters: {
             query?: never;
@@ -2144,6 +2241,57 @@ export interface paths {
         };
         /** @description The signed-in guest's payments, newest first. Checkouts never paid for (no money moved) are left out. */
         get: operations["payments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/referrals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in user's referral code, link and the people they've referred. */
+        get: operations["referrals_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/referrals/check/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Whether a referral code exists, so sign-up can say who invited the person. */
+        get: operations["referrals_check_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/highlights/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Recent well-rated reviews with comments, for the home page. Empty until guests have reviewed their stays. */
+        get: operations["reviews_highlights_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2846,8 +2994,6 @@ export interface components {
         };
         /** @description A boat on a listing. */
         BoatCard: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly slug: string;
             /** @description e.g. Ocean Pearl */
             readonly name: string;
@@ -2861,6 +3007,8 @@ export interface components {
              * @description Price per hour, crew included.
              */
             readonly hourly_rate: string;
+            /** @description ISO currency of the hourly rate: the boat's country's. */
+            readonly currency: string;
             readonly min_hours: number;
             readonly country: components["schemas"]["CountryEnum"];
             readonly country_name: string;
@@ -2871,8 +3019,6 @@ export interface components {
         };
         /** @description A boat on a listing. */
         BoatDetail: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly slug: string;
             /** @description e.g. Ocean Pearl */
             readonly name: string;
@@ -2886,6 +3032,8 @@ export interface components {
              * @description Price per hour, crew included.
              */
             readonly hourly_rate: string;
+            /** @description ISO currency of the hourly rate: the boat's country's. */
+            readonly currency: string;
             readonly min_hours: number;
             readonly country: components["schemas"]["CountryEnum"];
             readonly country_name: string;
@@ -2911,6 +3059,8 @@ export interface components {
              * @description Lowest first; the first image is the cover.
              */
             position: number;
+            /** @description Tiny blurred preview (data: URI) shown while it loads. */
+            readonly blur: string;
         };
         BoatImageRequest: {
             /** Format: binary */
@@ -2924,8 +3074,6 @@ export interface components {
         };
         /** @description A boat as its host (or Shortlet Stay staff) edits it. Only staff can suspend or restore a boat. */
         BoatManage: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly slug: string;
             /** @description e.g. Ocean Pearl */
             name: string;
@@ -2942,6 +3090,8 @@ export interface components {
              * @description Price per hour, crew included.
              */
             hourly_rate: string;
+            /** @description ISO currency of the hourly rate: the boat's country's. */
+            readonly currency: string;
             min_hours: number;
             /** @description The boat, the route, what's on board. */
             description: string;
@@ -3004,16 +3154,15 @@ export interface components {
         BoatTypeEnum: "yacht" | "speedboat" | "catamaran" | "party_boat" | "pontoon" | "sailboat";
         /** @description Limit related-object choices to the request user's own properties/units. */
         Booking: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly id: number;
+            readonly currency: string;
             readonly reference: string;
             unit: string;
             readonly unit_name: string;
             readonly property_name: string;
             readonly property_slug: string;
             status: components["schemas"]["StatusEnum"];
-            readonly source: components["schemas"]["SourceEnum"];
+            readonly source: components["schemas"]["BookingSourceEnum"];
             readonly stay_type: components["schemas"]["StayTypeEnum"];
             /** Format: date */
             check_in: string;
@@ -3093,6 +3242,12 @@ export interface components {
             total_price?: string | null;
             notes?: string;
         };
+        /**
+         * @description * `website` - Website
+         *     * `staff` - Staff (offline)
+         * @enum {string}
+         */
+        BookingSourceEnum: "website" | "staff";
         BookingSummary: {
             readonly id: number;
             readonly reference: string;
@@ -3216,8 +3371,6 @@ export interface components {
         };
         /** @description A car on a listing. */
         CarCard: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description e.g. Toyota */
@@ -3235,6 +3388,8 @@ export interface components {
              * @description Price per day.
              */
             readonly daily_rate: string;
+            /** @description ISO currency of the daily rate: the car's country's. */
+            readonly currency: string;
             readonly min_days: number;
             readonly country: components["schemas"]["CountryEnum"];
             readonly country_name: string;
@@ -3256,8 +3411,6 @@ export interface components {
         };
         /** @description A car on a listing. */
         CarDetail: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description e.g. Toyota */
@@ -3275,6 +3428,8 @@ export interface components {
              * @description Price per day.
              */
             readonly daily_rate: string;
+            /** @description ISO currency of the daily rate: the car's country's. */
+            readonly currency: string;
             readonly min_days: number;
             readonly country: components["schemas"]["CountryEnum"];
             readonly country_name: string;
@@ -3299,6 +3454,8 @@ export interface components {
              * @description Lowest first; the first image is the cover.
              */
             position: number;
+            /** @description Tiny blurred preview (data: URI) shown while it loads. */
+            readonly blur: string;
         };
         CarImageRequest: {
             /** Format: binary */
@@ -3312,8 +3469,6 @@ export interface components {
         };
         /** @description A car as its host (or Shortlet Stay staff) edits it. Only staff can suspend or restore a car. */
         CarManage: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description e.g. Toyota */
@@ -3331,6 +3486,8 @@ export interface components {
              * @description Price per day.
              */
             daily_rate: string;
+            /** @description ISO currency of the daily rate: the car's country's. */
+            readonly currency: string;
             /** Format: int64 */
             min_days: number;
             description: string;
@@ -3499,6 +3656,16 @@ export interface components {
         CheckoutRequestRequest: {
             /** @description Where Paystack sends the guest after checkout, e.g. shortletstay://trips/SS-1234. Defaults to the website's trip page. */
             return_url?: string;
+        };
+        CollectReviewRequest: {
+            /** @description The stay's booking reference, e.g. SS-ABC123: the guest must have stayed. */
+            booking: string;
+            /** @description Shown publicly, e.g. "Ada O.". */
+            guest_name?: string;
+            hotel_rating: number;
+            room_rating: number;
+            /** @description The guest's own words. */
+            comment: string;
         };
         Contact: {
             /** Format: email */
@@ -3797,6 +3964,10 @@ export interface components {
             /** @description Confirmed, not yet started. */
             charters_upcoming: number;
         };
+        CurrencyOption: {
+            code: string;
+            name: string;
+        };
         DateRange: {
             /** Format: date */
             start: string;
@@ -3806,6 +3977,12 @@ export interface components {
              */
             end: string;
         };
+        DeleteAccountRequest: {
+            /** @description The account's password. Accounts without one (Google sign-in) send confirm=DELETE instead. */
+            password?: string;
+            /** @description "DELETE", for accounts without a password. */
+            confirm?: string;
+        };
         Destination: {
             area: string;
             city: string;
@@ -3813,8 +3990,12 @@ export interface components {
             rooms: number;
             /** Format: decimal */
             from_price: string;
+            /** @description ISO currency of from_price. */
+            currency: string;
             /** Format: uri */
             image: string | null;
+            /** @description Tiny blurred preview (data: URI) to show while the image loads. */
+            image_blur: string;
         };
         Detail: {
             detail: string;
@@ -3859,8 +4040,6 @@ export interface components {
         DriverOptionEnum: "self_drive" | "with_driver" | "either";
         /** @description An event on a listing. */
         EventCard: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description One line shown on listing cards. */
@@ -3874,9 +4053,12 @@ export interface components {
             readonly ends_at: string;
             /** Format: uri */
             readonly cover: string | null;
+            /** @description Tiny blurred preview (data: URI) of the cover. */
+            readonly cover_blur: string;
             readonly status: components["schemas"]["EventStatusEnum"];
             /** Format: decimal */
             readonly price_from: string | null;
+            readonly currency: string;
             readonly when_label: string;
             readonly where_label: string;
         };
@@ -3888,8 +4070,6 @@ export interface components {
         };
         /** @description An event on a listing. */
         EventDetail: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description One line shown on listing cards. */
@@ -3903,9 +4083,12 @@ export interface components {
             readonly ends_at: string;
             /** Format: uri */
             readonly cover: string | null;
+            /** @description Tiny blurred preview (data: URI) of the cover. */
+            readonly cover_blur: string;
             readonly status: components["schemas"]["EventStatusEnum"];
             /** Format: decimal */
             readonly price_from: string | null;
+            readonly currency: string;
             readonly when_label: string;
             readonly where_label: string;
             readonly description: string;
@@ -3913,8 +4096,6 @@ export interface components {
             readonly ticket_types: components["schemas"]["TicketType"][];
         };
         EventManage: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly slug: string;
             title: string;
             /** @description One line shown on listing cards. */
@@ -3930,9 +4111,12 @@ export interface components {
             ends_at: string;
             /** Format: uri */
             cover: string | null;
+            /** @description Tiny blurred preview (data: URI) of the cover. */
+            readonly cover_blur: string;
             readonly status: components["schemas"]["EventStatusEnum"];
             readonly ticket_types: components["schemas"]["TicketTypeManage"][];
             readonly stats: components["schemas"]["EventStats"];
+            readonly currency: string;
             readonly when_label: string;
             readonly organiser_id: number | null;
             /** Format: email */
@@ -3971,6 +4155,32 @@ export interface components {
          * @enum {string}
          */
         EventStatusEnum: "draft" | "published" | "cancelled";
+        ExchangeRates: {
+            /** @description Always USD: rates are units of each currency per US dollar. */
+            base: string;
+            rates: {
+                [key: string]: number;
+            };
+            /** Format: date-time */
+            updated_at: string | null;
+            /**
+             * @description estimate: built-in rough rates.
+             *
+             *     * `live` - live
+             *     * `saved` - saved
+             *     * `estimate` - estimate
+             */
+            source: components["schemas"]["ExchangeRatesSourceEnum"];
+            /** @description Currencies guests can choose to see prices in. */
+            currencies: components["schemas"]["CurrencyOption"][];
+        };
+        /**
+         * @description * `live` - live
+         *     * `saved` - saved
+         *     * `estimate` - estimate
+         * @enum {string}
+         */
+        ExchangeRatesSourceEnum: "live" | "saved" | "estimate";
         /**
          * @description * `petrol` - Petrol
          *     * `diesel` - Diesel
@@ -3986,8 +4196,6 @@ export interface components {
          *     account of the portal's type (guest, host or event organiser); a known one is signed in.
          */
         GoogleAuthRequest: {
-            /** @description A friend's referral code. A code that doesn't exist is ignored. */
-            referral_code?: string;
             /** @description The ID token (JWT) Google gives the browser. */
             credential: string;
             /** @default guest */
@@ -4002,6 +4210,8 @@ export interface components {
              *     * `boat_cruise` - Boat cruise
              */
             host_type?: components["schemas"]["HostTypeEnum"] | components["schemas"]["BlankEnum"];
+            /** @description A friend's referral code, used only when this creates a new account. */
+            referral_code?: string;
         };
         Health: {
             status: string;
@@ -4020,6 +4230,26 @@ export interface components {
             readonly children: {
                 [key: string]: unknown;
             }[];
+        };
+        /** @description A review on the home page, with where it was. */
+        HighlightReview: {
+            readonly id: number;
+            /** @description Shown publicly, e.g. "Ada O." */
+            readonly guest_name: string;
+            /** @description The hotel: service, location, staff. */
+            readonly hotel_rating: number;
+            /** @description The room or apartment itself. */
+            readonly room_rating: number;
+            readonly comment: string;
+            readonly room_name: string;
+            /** @description When they stayed, e.g. "October 2026". */
+            readonly stayed: string;
+            readonly source: components["schemas"]["ReviewSourceEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly room_slug: string;
+            readonly property_name: string;
+            readonly city: string;
         };
         /**
          * @description * `hotel` - Hotel owner
@@ -4099,6 +4329,7 @@ export interface components {
             readonly room_name: string;
             /** @description When they stayed, e.g. "October 2026". */
             readonly stayed: string;
+            readonly source: components["schemas"]["ReviewSourceEnum"];
             /** Format: date-time */
             readonly created_at: string;
             readonly unit_slug: string;
@@ -4187,6 +4418,7 @@ export interface components {
          *     * `event_cancelled` - An event you have tickets for was cancelled
          *     * `event_updated` - An event you have tickets for changed
          *     * `review_posted` - A guest reviewed their stay
+         *     * `review_requested` - How was your stay?
          *     * `support_reply` - Support replied to your message
          *     * `rental_requested` - New car rental request
          *     * `rental_confirmed` - Your car rental was confirmed
@@ -4198,7 +4430,7 @@ export interface components {
          *     * `charter_cancelled` - A boat cruise was cancelled
          * @enum {string}
          */
-        NotificationKindEnum: "booking_requested" | "booking_cancelled" | "booking_confirmed" | "booking_declined" | "booking_request_sent" | "booking_cancelled_by_host" | "booking_updated" | "booking_paid" | "payment_needs_refund" | "ticket_confirmed" | "ticket_declined" | "ticket_requested" | "ticket_sold" | "event_cancelled" | "event_updated" | "review_posted" | "support_reply" | "rental_requested" | "rental_confirmed" | "rental_declined" | "rental_cancelled" | "charter_requested" | "charter_confirmed" | "charter_declined" | "charter_cancelled";
+        NotificationKindEnum: "booking_requested" | "booking_cancelled" | "booking_confirmed" | "booking_declined" | "booking_request_sent" | "booking_cancelled_by_host" | "booking_updated" | "booking_paid" | "payment_needs_refund" | "ticket_confirmed" | "ticket_declined" | "ticket_requested" | "ticket_sold" | "event_cancelled" | "event_updated" | "review_posted" | "review_requested" | "support_reply" | "rental_requested" | "rental_confirmed" | "rental_declined" | "rental_cancelled" | "charter_requested" | "charter_confirmed" | "charter_declined" | "charter_cancelled";
         NotificationList: {
             unread: number;
             results: components["schemas"]["Notification"][];
@@ -4669,6 +4901,21 @@ export interface components {
              */
             previous: string | null;
             results: components["schemas"]["StaffCharter"][];
+        };
+        PaginatedStaffReferralList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous: string | null;
+            results: components["schemas"]["StaffReferral"][];
         };
         PaginatedStaffRentalList: {
             /** @example 123 */
@@ -5237,6 +5484,7 @@ export interface components {
             readonly room_name: string;
             /** @description When they stayed, e.g. "October 2026". */
             readonly stayed: string;
+            readonly source: components["schemas"]["ReviewSourceEnum"];
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -5285,17 +5533,20 @@ export interface components {
             /** Format: date-time */
             date_joined: string;
         };
-        RefundRequest: {
-            /** @description e.g. the bank reference. */
-            note?: string;
+        ReferralCheck: {
+            valid: boolean;
+            referrer_name: string;
         };
         ReferralRow: {
             readonly id: number;
-            /** @description First name and last initial. */
+            /** @description First name and last initial: referrers don't see more. */
             readonly name: string;
-            readonly status: "signed_up" | "qualified" | "paid";
+            readonly status: components["schemas"]["ReferralStatusEnum"];
             readonly status_label: string;
-            /** Format: decimal */
+            /**
+             * Format: decimal
+             * @description Set when it qualifies.
+             */
             readonly reward_amount: string;
             readonly reward_currency: string;
             /** Format: date-time */
@@ -5303,8 +5554,16 @@ export interface components {
             /** Format: date-time */
             readonly qualified_at: string | null;
         };
+        /**
+         * @description * `signed_up` - Signed up
+         *     * `qualified` - Reward earned
+         *     * `paid` - Reward paid
+         * @enum {string}
+         */
+        ReferralStatusEnum: "signed_up" | "qualified" | "paid";
         ReferralSummary: {
             code: string;
+            /** Format: uri */
             link: string;
             /** Format: decimal */
             reward_amount: string;
@@ -5317,29 +5576,11 @@ export interface components {
             paid: string;
             referrals: components["schemas"]["ReferralRow"][];
         };
-        StaffReferral: {
-            readonly id: number;
-            readonly code: string;
-            readonly status: "signed_up" | "qualified" | "paid";
-            readonly status_label: string;
-            readonly referrer_name: string;
-            readonly referrer_email: string;
-            readonly referred_name: string;
-            readonly referred_email: string;
-            /** Format: decimal */
-            readonly reward_amount: string;
-            readonly reward_currency: string;
-            /** Format: date-time */
-            readonly created_at: string;
-            /** Format: date-time */
-            readonly qualified_at: string | null;
-            /** Format: date-time */
-            readonly paid_at: string | null;
+        RefundRequest: {
+            /** @description e.g. the bank reference. */
+            note?: string;
         };
-
         RegisterRequest: {
-            /** @description A friend's referral code. A code that doesn't exist is ignored. */
-            referral_code?: string;
             /**
              * Email address
              * Format: email
@@ -5351,6 +5592,8 @@ export interface components {
             phone?: string;
             account_type?: components["schemas"]["AccountTypeEnum"];
             host_type?: components["schemas"]["HostTypeEnum"] | components["schemas"]["BlankEnum"];
+            /** @description A friend's referral code. A code that doesn't exist is ignored: it never blocks sign-up. */
+            referral_code?: string;
         };
         /** @description A rental as its guest sees it. The pickup address and host's contact show once it's confirmed. */
         Rental: {
@@ -5457,9 +5700,9 @@ export interface components {
          */
         RentalStatusEnum: "pending" | "confirmed" | "declined" | "cancelled" | "expired";
         Reservation: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly reference: string;
+            /** @description ISO currency of the prices: the property's country's. */
+            readonly currency: string;
             readonly unit: components["schemas"]["ReservationUnit"];
             readonly stay_type: components["schemas"]["StayTypeEnum"];
             /** Format: date */
@@ -5540,6 +5783,12 @@ export interface components {
             room_rating: number;
             comment?: string;
         };
+        /**
+         * @description * `guest` - Written by the guest
+         *     * `collected` - Collected from the guest by Shortlet Stay
+         * @enum {string}
+         */
+        ReviewSourceEnum: "guest" | "collected";
         ReviewSummary: {
             /** Format: double */
             hotel_average: number | null;
@@ -5570,12 +5819,6 @@ export interface components {
          */
         SenderEnum: "user" | "agent" | "bot";
         /**
-         * @description * `website` - Website
-         *     * `staff` - Staff (offline)
-         * @enum {string}
-         */
-        SourceEnum: "website" | "staff";
-        /**
          * @description * `users` - Guests, hosts & organisers
          *     * `stays` - Hotels, rooms, bookings & reviews
          *     * `cars` - Cars & rentals
@@ -5588,7 +5831,6 @@ export interface components {
         StaffAreaEnum: "users" | "stays" | "cars" | "cruises" | "events" | "payments" | "support";
         /** @description A boat with its host and how busy it is. Edit it through /dashboard/boats/. */
         StaffBoat: {
-            readonly currency: string;
             readonly slug: string;
             /** @description e.g. Ocean Pearl */
             readonly name: string;
@@ -5602,6 +5844,8 @@ export interface components {
              * @description Price per hour, crew included.
              */
             readonly hourly_rate: string;
+            /** @description ISO currency of the hourly rate: the boat's country's. */
+            readonly currency: string;
             readonly min_hours: number;
             /** @description The boat, the route, what's on board. */
             readonly description: string;
@@ -5629,7 +5873,6 @@ export interface components {
         };
         /** @description A car with its host and how busy it is. Edit it through /dashboard/cars/. */
         StaffCar: {
-            readonly currency: string;
             readonly slug: string;
             readonly title: string;
             /** @description e.g. Toyota */
@@ -5647,6 +5890,8 @@ export interface components {
              * @description Price per day.
              */
             readonly daily_rate: string;
+            /** @description ISO currency of the daily rate: the car's country's. */
+            readonly currency: string;
             readonly min_days: number;
             readonly description: string;
             readonly country: components["schemas"]["CountryEnum"];
@@ -5734,6 +5979,31 @@ export interface components {
             months: components["schemas"]["Month"][];
             recent_bookings: components["schemas"]["RecentBooking"][];
             recent_users: components["schemas"]["RecentUser"][];
+        };
+        StaffReferral: {
+            readonly id: number;
+            /** @description The code they signed up with. */
+            readonly code: string;
+            readonly status: components["schemas"]["ReferralStatusEnum"];
+            readonly status_label: string;
+            readonly referrer_name: string;
+            /** Format: email */
+            readonly referrer_email: string;
+            readonly referred_name: string;
+            /** Format: email */
+            readonly referred_email: string;
+            /**
+             * Format: decimal
+             * @description Set when it qualifies.
+             */
+            readonly reward_amount: string;
+            readonly reward_currency: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly qualified_at: string | null;
+            /** Format: date-time */
+            readonly paid_at: string | null;
         };
         /** @description A rental as the car's host sees it. */
         StaffRental: {
@@ -6096,13 +6366,12 @@ export interface components {
         };
         /** @description A ticket as buyers see it. */
         TicketType: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly id: number;
             readonly name: string;
             readonly description: string;
             /** Format: decimal */
             readonly price: string;
+            readonly currency: string;
             readonly max_per_order: number;
             /**
              * Format: date-time
@@ -6210,8 +6479,6 @@ export interface components {
          */
         TransmissionEnum: "automatic" | "manual";
         UnitDetail: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly id: number;
             slug: string;
             name: string;
@@ -6231,6 +6498,8 @@ export interface components {
              * @description Price per night for the room.
              */
             base_price: string;
+            /** @description ISO currency of the prices: the property's country's. */
+            readonly currency: string;
             /** @description Show on the home page. */
             is_featured: boolean;
             readonly cover_image: components["schemas"]["UnitImage"] | null;
@@ -6270,6 +6539,8 @@ export interface components {
              * @description Lowest first; the first image is the cover.
              */
             position: number;
+            /** @description Tiny blurred preview (data: URI) shown while it loads. */
+            readonly blur: string;
         };
         UnitImageRequest: {
             /** Format: binary */
@@ -6282,8 +6553,6 @@ export interface components {
             position?: number;
         };
         UnitList: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly id: number;
             slug: string;
             name: string;
@@ -6303,6 +6572,8 @@ export interface components {
              * @description Price per night for the room.
              */
             base_price: string;
+            /** @description ISO currency of the prices: the property's country's. */
+            readonly currency: string;
             /** @description Show on the home page. */
             is_featured: boolean;
             readonly cover_image: components["schemas"]["UnitImage"] | null;
@@ -6313,9 +6584,9 @@ export interface components {
         };
         /** @description Limit related-object choices to the request user's own properties/units. */
         UnitManage: {
-            /** @description ISO currency of the prices: the listing's country's. */
-            readonly currency: string;
             readonly id: number;
+            /** @description ISO currency of the prices: the property's country's. */
+            readonly currency: string;
             property: string;
             name: string;
             readonly slug: string;
@@ -6531,6 +6802,10 @@ export interface components {
             /** @description ISO 3166-1 alpha-2, e.g. GB. Null: every country. */
             code: string | null;
             name: string;
+            /** @description Where the visitor really is, even where nothing can be listed yet. Null: unknown. */
+            located_in: string | null;
+            /** @description The currency of where they are, to show prices in. Display only. */
+            currency: string;
         };
     };
     responses: never;
@@ -7063,6 +7338,54 @@ export interface operations {
             };
         };
     };
+    admin_referrals_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStaffReferralList"];
+                };
+            };
+        };
+    };
+    admin_referrals_mark_paid_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this referral. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffReferral"];
+                };
+            };
+        };
+    };
     admin_rentals_list: {
         parameters: {
             query?: {
@@ -7421,6 +7744,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Amenity"];
+                };
+            };
+        };
+    };
+    auth_delete_account_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeleteAccountRequest"];
+                "multipart/form-data": components["schemas"]["DeleteAccountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
                 };
             };
         };
@@ -8147,7 +8495,11 @@ export interface operations {
                 driver?: "self_drive" | "with_driver";
                 /** @description Daily rate at most this. */
                 max_price?: number;
-                ordering?: "-daily_rate" | "-year" | "daily_rate";
+                /** @description Cars made in this year or earlier. */
+                max_year?: number;
+                /** @description Cars made in this year or later. */
+                min_year?: number;
+                ordering?: "-daily_rate" | "-year" | "daily_rate" | "year";
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description With return_date: only cars free for those days. */
@@ -8378,6 +8730,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Charter"];
+                };
+            };
+        };
+    };
+    currency_rates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeRates"];
                 };
             };
         };
@@ -10268,6 +10639,31 @@ export interface operations {
             };
         };
     };
+    dashboard_reviews_collect_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectReviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectReviewRequest"];
+                "multipart/form-data": components["schemas"]["CollectReviewRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedReview"];
+                };
+            };
+        };
+    };
     dashboard_reviews_summary_retrieve: {
         parameters: {
             query?: never;
@@ -10890,6 +11286,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedPaymentList"];
+                };
+            };
+        };
+    };
+    referrals_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferralSummary"];
+                };
+            };
+        };
+    };
+    referrals_check_retrieve: {
+        parameters: {
+            query?: {
+                code?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferralCheck"];
+                };
+            };
+        };
+    };
+    reviews_highlights_list: {
+        parameters: {
+            query?: {
+                /** @description ISO country code: only reviews of hotels there. */
+                country?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HighlightReview"][];
                 };
             };
         };

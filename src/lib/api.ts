@@ -308,6 +308,8 @@ export const adminApi = {
   reviews: (params: Params) => api<Page<Review>>(`/dashboard/reviews/${qs(params)}`),
   reviewSummary: () => api<ReviewSummary>("/dashboard/reviews/summary/"),
   setReviewVisible: (id: number, is_visible: boolean) => api<Review>(`/dashboard/reviews/${id}/`, { method: "PATCH", json: { is_visible } }),
+  /** A real guest's feedback (by phone, WhatsApp…), recorded as the review of their finished stay. */
+  collectReview: (input: S["CollectReviewRequest"]) => api<Review>("/dashboard/reviews/collect/", { method: "POST", json: input }),
 
   events: (params: Params) => api<Page<Event>>(`/dashboard/events/${qs(params)}`),
   event: (slug: string) => api<Event>(`/dashboard/events/${ref(slug)}/`),

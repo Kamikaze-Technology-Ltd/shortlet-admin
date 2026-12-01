@@ -805,6 +805,64 @@ paths:
               schema:
                 $ref: '#/components/schemas/Transaction'
           description: ''
+  /api/admin/referrals/:
+    get:
+      operationId: admin_referrals_list
+      description: Every referral, for staff who look after payments. Mark a reward
+        paid once it's been paid out.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStaffReferralList'
+          description: ''
+  /api/admin/referrals/{id}/mark-paid/:
+    post:
+      operationId: admin_referrals_mark_paid_create
+      description: Every referral, for staff who look after payments. Mark a reward
+        paid once it's been paid out.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this referral.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffReferral'
+          description: ''
   /api/admin/rentals/:
     get:
       operationId: admin_rentals_list
@@ -1409,6 +1467,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Amenity'
+          description: ''
+  /api/auth/delete-account/:
+    post:
+      operationId: auth_delete_account_create
+      description: |-
+        Delete the signed-in account for good: personal details are removed and it can't sign in again.
+
+        Refused while the account still has listings, upcoming events or upcoming bookings (the reason says which).
+        Past bookings and payments stay on record for the hosts and for accounting.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
           description: ''
   /api/auth/google/:
     post:
@@ -2243,6 +2331,16 @@ paths:
           format: double
         description: Daily rate at most this.
       - in: query
+        name: max_year
+        schema:
+          type: integer
+        description: Cars made in this year or earlier.
+      - in: query
+        name: min_year
+        schema:
+          type: integer
+        description: Cars made in this year or later.
+      - in: query
         name: ordering
         schema:
           type: string
@@ -2250,6 +2348,7 @@ paths:
           - -daily_rate
           - -year
           - daily_rate
+          - year
       - name: page
         required: false
         in: query
@@ -2520,6 +2619,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Charter'
+          description: ''
+  /api/currency/rates/:
+    get:
+      operationId: currency_rates_retrieve
+      description: |-
+        Exchange rates for showing prices in the guest's currency. Prices are only converted for display: guests pay
+        in the listing's currency.
+      tags:
+      - currency
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExchangeRates'
           description: ''
   /api/dashboard/amenities/:
     get:
@@ -4715,6 +4832,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/ManagedReview'
           description: ''
+  /api/dashboard/reviews/collect/:
+    post:
+      operationId: dashboard_reviews_collect_create
+      description: |-
+        Record a review a guest gave outside the site (a call, WhatsApp) for their real, finished stay.
+
+        Shown publicly as collected by Shortlet Stay. Only for stays that happened: never make reviews up.
+      tags:
+      - dashboard
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CollectReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CollectReviewRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedReview'
+          description: ''
   /api/dashboard/reviews/summary/:
     get:
       operationId: dashboard_reviews_summary_retrieve
@@ -5458,6 +5605,68 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedPaymentList'
+          description: ''
+  /api/referrals/:
+    get:
+      operationId: referrals_retrieve
+      description: The signed-in user's referral code, link and the people they've
+        referred.
+      tags:
+      - referrals
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferralSummary'
+          description: ''
+  /api/referrals/check/:
+    get:
+      operationId: referrals_check_retrieve
+      description: Whether a referral code exists, so sign-up can say who invited
+        the person.
+      parameters:
+      - in: query
+        name: code
+        schema:
+          type: string
+      tags:
+      - referrals
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferralCheck'
+          description: ''
+  /api/reviews/highlights/:
+    get:
+      operationId: reviews_highlights_list
+      description: Recent well-rated reviews with comments, for the home page. Empty
+        until guests have reviewed their stays.
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+        description: 'ISO country code: only reviews of hotels there.'
+      tags:
+      - reviews
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HighlightReview'
           description: ''
   /api/support/admin/conversations/:
     get:
@@ -6914,6 +7123,10 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
           description: Price per hour, crew included.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the hourly rate: the boat''s country''s.'
         min_hours:
           type: integer
           readOnly: true
@@ -6943,6 +7156,7 @@ components:
       - country
       - country_name
       - cover_image
+      - currency
       - hourly_rate
       - length_m
       - marina
@@ -6980,6 +7194,10 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
           description: Price per hour, crew included.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the hourly rate: the boat''s country''s.'
         min_hours:
           type: integer
           readOnly: true
@@ -7023,6 +7241,7 @@ components:
       - country
       - country_name
       - cover_image
+      - currency
       - description
       - host_name
       - hourly_rate
@@ -7058,8 +7277,13 @@ components:
           minimum: 0
           format: int64
           description: Lowest first; the first image is the cover.
+        blur:
+          type: string
+          readOnly: true
+          description: 'Tiny blurred preview (data: URI) shown while it loads.'
       required:
       - alt_text
+      - blur
       - height
       - id
       - image
@@ -7114,6 +7338,10 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           description: Price per hour, crew included.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the hourly rate: the boat''s country''s.'
         min_hours:
           type: integer
           maximum: 24
@@ -7172,6 +7400,7 @@ components:
       - city
       - country
       - created_at
+      - currency
       - description
       - hourly_rate
       - images
@@ -7266,6 +7495,9 @@ components:
         id:
           type: integer
           readOnly: true
+        currency:
+          type: string
+          readOnly: true
         reference:
           type: string
           readOnly: true
@@ -7284,7 +7516,7 @@ components:
           $ref: '#/components/schemas/StatusEnum'
         source:
           allOf:
-          - $ref: '#/components/schemas/SourceEnum'
+          - $ref: '#/components/schemas/BookingSourceEnum'
           readOnly: true
         stay_type:
           allOf:
@@ -7380,6 +7612,7 @@ components:
       - check_in
       - check_out
       - created_at
+      - currency
       - discount_amount
       - ends_at
       - guest
@@ -7480,6 +7713,14 @@ components:
       required:
       - guest_name
       - unit
+    BookingSourceEnum:
+      enum:
+      - website
+      - staff
+      type: string
+      description: |-
+        * `website` - Website
+        * `staff` - Staff (offline)
     BookingSummary:
       type: object
       properties:
@@ -7801,6 +8042,10 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
           description: Price per day.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the daily rate: the car''s country''s.'
         min_days:
           type: integer
           readOnly: true
@@ -7830,6 +8075,7 @@ components:
       - country
       - country_name
       - cover_image
+      - currency
       - daily_rate
       - driver_option
       - fuel
@@ -7913,6 +8159,10 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
           description: Price per day.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the daily rate: the car''s country''s.'
         min_days:
           type: integer
           readOnly: true
@@ -7955,6 +8205,7 @@ components:
       - country
       - country_name
       - cover_image
+      - currency
       - daily_rate
       - description
       - driver_option
@@ -7995,8 +8246,13 @@ components:
           minimum: 0
           format: int64
           description: Lowest first; the first image is the cover.
+        blur:
+          type: string
+          readOnly: true
+          description: 'Tiny blurred preview (data: URI) shown while it loads.'
       required:
       - alt_text
+      - blur
       - height
       - id
       - image
@@ -8060,6 +8316,10 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           description: Price per day.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the daily rate: the car''s country''s.'
         min_days:
           type: integer
           maximum: 9223372036854775807
@@ -8117,6 +8377,7 @@ components:
       - city
       - country
       - created_at
+      - currency
       - daily_rate
       - description
       - driver_option
@@ -8494,6 +8755,36 @@ components:
           description: Where Paystack sends the guest after checkout, e.g. shortletstay://trips/SS-1234.
             Defaults to the website's trip page.
           maxLength: 500
+    CollectReviewRequest:
+      type: object
+      properties:
+        booking:
+          type: string
+          minLength: 1
+          description: 'The stay''s booking reference, e.g. SS-ABC123: the guest must
+            have stayed.'
+        guest_name:
+          type: string
+          description: Shown publicly, e.g. "Ada O.".
+          maxLength: 60
+        hotel_rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        room_rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          minLength: 1
+          description: The guest's own words.
+          maxLength: 2000
+      required:
+      - booking
+      - comment
+      - hotel_rating
+      - room_rating
     Contact:
       type: object
       properties:
@@ -8505,8 +8796,11 @@ components:
         whatsapp_url:
           type: string
           format: uri
+        phone:
+          type: string
       required:
       - email
+      - phone
       - whatsapp
       - whatsapp_url
     Conversation:
@@ -9099,6 +9393,16 @@ components:
       - charters_upcoming
       - suspended
       - total
+    CurrencyOption:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
     DateRange:
       type: object
       properties:
@@ -9112,6 +9416,17 @@ components:
       required:
       - end
       - start
+    DeleteAccountRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          description: The account's password. Accounts without one (Google sign-in)
+            send confirm=DELETE instead.
+        confirm:
+          type: string
+          description: '"DELETE", for accounts without a password.'
     Destination:
       type: object
       properties:
@@ -9127,16 +9442,24 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          description: ISO currency of from_price.
         image:
           type: string
           format: uri
           nullable: true
+        image_blur:
+          type: string
+          description: 'Tiny blurred preview (data: URI) to show while the image loads.'
       required:
       - area
       - city
+      - currency
       - from_price
       - hotels
       - image
+      - image_blur
       - rooms
     Detail:
       type: object
@@ -9245,6 +9568,10 @@ components:
           format: uri
           nullable: true
           readOnly: true
+        cover_blur:
+          type: string
+          readOnly: true
+          description: 'Tiny blurred preview (data: URI) of the cover.'
         status:
           allOf:
           - $ref: '#/components/schemas/EventStatusEnum'
@@ -9254,6 +9581,9 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           nullable: true
+          readOnly: true
+        currency:
+          type: string
           readOnly: true
         when_label:
           type: string
@@ -9265,6 +9595,8 @@ components:
       - city
       - country
       - cover
+      - cover_blur
+      - currency
       - ends_at
       - price_from
       - slug
@@ -9326,6 +9658,10 @@ components:
           format: uri
           nullable: true
           readOnly: true
+        cover_blur:
+          type: string
+          readOnly: true
+          description: 'Tiny blurred preview (data: URI) of the cover.'
         status:
           allOf:
           - $ref: '#/components/schemas/EventStatusEnum'
@@ -9335,6 +9671,9 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           nullable: true
+          readOnly: true
+        currency:
+          type: string
           readOnly: true
         when_label:
           type: string
@@ -9358,6 +9697,8 @@ components:
       - city
       - country
       - cover
+      - cover_blur
+      - currency
       - description
       - ends_at
       - price_from
@@ -9408,6 +9749,10 @@ components:
           type: string
           format: uri
           nullable: true
+        cover_blur:
+          type: string
+          readOnly: true
+          description: 'Tiny blurred preview (data: URI) of the cover.'
         status:
           allOf:
           - $ref: '#/components/schemas/EventStatusEnum'
@@ -9420,6 +9765,9 @@ components:
         stats:
           allOf:
           - $ref: '#/components/schemas/EventStats'
+          readOnly: true
+        currency:
+          type: string
           readOnly: true
         when_label:
           type: string
@@ -9442,7 +9790,9 @@ components:
       - city
       - country
       - cover
+      - cover_blur
       - created_at
+      - currency
       - description
       - ends_at
       - organiser_email
@@ -9531,6 +9881,51 @@ components:
         * `draft` - Draft
         * `published` - Published
         * `cancelled` - Cancelled
+    ExchangeRates:
+      type: object
+      properties:
+        base:
+          type: string
+          description: 'Always USD: rates are units of each currency per US dollar.'
+        rates:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/ExchangeRatesSourceEnum'
+          description: |-
+            estimate: built-in rough rates.
+
+            * `live` - live
+            * `saved` - saved
+            * `estimate` - estimate
+        currencies:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurrencyOption'
+          description: Currencies guests can choose to see prices in.
+      required:
+      - base
+      - currencies
+      - rates
+      - source
+      - updated_at
+    ExchangeRatesSourceEnum:
+      enum:
+      - live
+      - saved
+      - estimate
+      type: string
+      description: |-
+        * `live` - live
+        * `saved` - saved
+        * `estimate` - estimate
     FuelEnum:
       enum:
       - petrol
@@ -9574,6 +9969,12 @@ components:
           oneOf:
           - $ref: '#/components/schemas/HostTypeEnum'
           - $ref: '#/components/schemas/BlankEnum'
+        referral_code:
+          type: string
+          writeOnly: true
+          description: A friend's referral code, used only when this creates a new
+            account.
+          maxLength: 20
       required:
       - credential
     Health:
@@ -9621,6 +10022,65 @@ components:
       - children
       - id
       - title
+    HighlightReview:
+      type: object
+      description: A review on the home page, with where it was.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        guest_name:
+          type: string
+          readOnly: true
+          description: Shown publicly, e.g. "Ada O."
+        hotel_rating:
+          type: integer
+          readOnly: true
+          description: 'The hotel: service, location, staff.'
+        room_rating:
+          type: integer
+          readOnly: true
+          description: The room or apartment itself.
+        comment:
+          type: string
+          readOnly: true
+        room_name:
+          type: string
+          readOnly: true
+        stayed:
+          type: string
+          readOnly: true
+          description: When they stayed, e.g. "October 2026".
+        source:
+          allOf:
+          - $ref: '#/components/schemas/ReviewSourceEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        room_slug:
+          type: string
+          readOnly: true
+        property_name:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+      required:
+      - city
+      - comment
+      - created_at
+      - guest_name
+      - hotel_rating
+      - id
+      - property_name
+      - room_name
+      - room_rating
+      - room_slug
+      - source
+      - stayed
     HostTypeEnum:
       enum:
       - hotel
@@ -9821,6 +10281,10 @@ components:
           type: string
           readOnly: true
           description: When they stayed, e.g. "October 2026".
+        source:
+          allOf:
+          - $ref: '#/components/schemas/ReviewSourceEnum'
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -9852,6 +10316,7 @@ components:
       - property_slug
       - room_name
       - room_rating
+      - source
       - stayed
       - unit_slug
     Message:
@@ -10034,6 +10499,7 @@ components:
       - event_cancelled
       - event_updated
       - review_posted
+      - review_requested
       - support_reply
       - rental_requested
       - rental_confirmed
@@ -10061,6 +10527,7 @@ components:
         * `event_cancelled` - An event you have tickets for was cancelled
         * `event_updated` - An event you have tickets for changed
         * `review_posted` - A guest reviewed their stay
+        * `review_requested` - How was your stay?
         * `support_reply` - Support replied to your message
         * `rental_requested` - New car rental request
         * `rental_confirmed` - Your car rental was confirmed
@@ -10953,6 +11420,31 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StaffCharter'
+    PaginatedStaffReferralList:
+      type: object
+      required:
+      - count
+      - next
+      - previous
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffReferral'
     PaginatedStaffRentalList:
       type: object
       required:
@@ -12088,6 +12580,10 @@ components:
           type: string
           readOnly: true
           description: When they stayed, e.g. "October 2026".
+        source:
+          allOf:
+          - $ref: '#/components/schemas/ReviewSourceEnum'
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -12100,6 +12596,7 @@ components:
       - id
       - room_name
       - room_rating
+      - source
       - stayed
     RatingSummary:
       type: object
@@ -12157,11 +12654,15 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           nullable: true
+        currency:
+          type: string
+          readOnly: true
         created_at:
           type: string
           format: date-time
       required:
       - created_at
+      - currency
       - guest_name
       - id
       - property_name
@@ -12191,6 +12692,110 @@ components:
       - id
       - name
       - role
+    ReferralCheck:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        referrer_name:
+          type: string
+      required:
+      - referrer_name
+      - valid
+    ReferralRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          description: 'First name and last initial: referrers don''t see more.'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReferralStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        reward_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Set when it qualifies.
+        reward_currency:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        qualified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - id
+      - name
+      - qualified_at
+      - reward_amount
+      - reward_currency
+      - status
+      - status_label
+    ReferralStatusEnum:
+      enum:
+      - signed_up
+      - qualified
+      - paid
+      type: string
+      description: |-
+        * `signed_up` - Signed up
+        * `qualified` - Reward earned
+        * `paid` - Reward paid
+    ReferralSummary:
+      type: object
+      properties:
+        code:
+          type: string
+        link:
+          type: string
+          format: uri
+        reward_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        reward_currency:
+          type: string
+        signed_up:
+          type: integer
+        qualified:
+          type: integer
+        earned:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        referrals:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReferralRow'
+      required:
+      - code
+      - earned
+      - link
+      - paid
+      - qualified
+      - referrals
+      - reward_amount
+      - reward_currency
+      - signed_up
     RefundRequest:
       type: object
       properties:
@@ -12228,6 +12833,12 @@ components:
           oneOf:
           - $ref: '#/components/schemas/HostTypeEnum'
           - $ref: '#/components/schemas/BlankEnum'
+        referral_code:
+          type: string
+          writeOnly: true
+          description: 'A friend''s referral code. A code that doesn''t exist is ignored:
+            it never blocks sign-up.'
+          maxLength: 20
       required:
       - email
       - first_name
@@ -12480,6 +13091,10 @@ components:
         reference:
           type: string
           readOnly: true
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the prices: the property''s country''s.'
         unit:
           allOf:
           - $ref: '#/components/schemas/ReservationUnit'
@@ -12590,6 +13205,7 @@ components:
       - check_in
       - check_out
       - created_at
+      - currency
       - discount_amount
       - ends_at
       - guests
@@ -12690,6 +13306,14 @@ components:
       required:
       - hotel_rating
       - room_rating
+    ReviewSourceEnum:
+      enum:
+      - guest
+      - collected
+      type: string
+      description: |-
+        * `guest` - Written by the guest
+        * `collected` - Collected from the guest by Shortlet Stay
     ReviewSummary:
       type: object
       properties:
@@ -12750,14 +13374,6 @@ components:
         * `user` - Visitor
         * `agent` - Support team
         * `bot` - Help bot
-    SourceEnum:
-      enum:
-      - website
-      - staff
-      type: string
-      description: |-
-        * `website` - Website
-        * `staff` - Staff (offline)
     StaffAreaEnum:
       enum:
       - users
@@ -12807,6 +13423,10 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
           description: Price per hour, crew included.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the hourly rate: the boat''s country''s.'
         min_hours:
           type: integer
           readOnly: true
@@ -12876,6 +13496,7 @@ components:
       - city
       - country
       - created_at
+      - currency
       - description
       - hourly_rate
       - images
@@ -12938,6 +13559,10 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
           description: Price per day.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the daily rate: the car''s country''s.'
         min_days:
           type: integer
           readOnly: true
@@ -13004,6 +13629,7 @@ components:
       - city
       - country
       - created_at
+      - currency
       - daily_rate
       - description
       - driver_option
@@ -13189,6 +13815,74 @@ components:
       - reviews
       - support
       - users
+    StaffReferral:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          description: The code they signed up with.
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReferralStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        referrer_name:
+          type: string
+          readOnly: true
+        referrer_email:
+          type: string
+          format: email
+          readOnly: true
+        referred_name:
+          type: string
+          readOnly: true
+        referred_email:
+          type: string
+          format: email
+          readOnly: true
+        reward_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Set when it qualifies.
+        reward_currency:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        qualified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        paid_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - code
+      - created_at
+      - id
+      - paid_at
+      - qualified_at
+      - referred_email
+      - referred_name
+      - referrer_email
+      - referrer_name
+      - reward_amount
+      - reward_currency
+      - status
+      - status_label
     StaffRental:
       type: object
       description: A rental as the car's host sees it.
@@ -14061,6 +14755,9 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
+        currency:
+          type: string
+          readOnly: true
         max_per_order:
           type: integer
           readOnly: true
@@ -14077,6 +14774,7 @@ components:
           type: boolean
           readOnly: true
       required:
+      - currency
       - description
       - id
       - max_per_order
@@ -14382,6 +15080,10 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           description: Price per night for the room.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the prices: the property''s country''s.'
         is_featured:
           type: boolean
           description: Show on the home page.
@@ -14472,6 +15174,7 @@ components:
       - check_in_time
       - check_out_time
       - cover_image
+      - currency
       - description
       - discount
       - discounted_price
@@ -14517,8 +15220,13 @@ components:
           minimum: 0
           format: int64
           description: Lowest first; the first image is the cover.
+        blur:
+          type: string
+          readOnly: true
+          description: 'Tiny blurred preview (data: URI) shown while it loads.'
       required:
       - alt_text
+      - blur
       - height
       - id
       - image
@@ -14590,6 +15298,10 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           description: Price per night for the room.
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the prices: the property''s country''s.'
         is_featured:
           type: boolean
           description: Show on the home page.
@@ -14619,6 +15331,7 @@ components:
       - bedrooms
       - beds
       - cover_image
+      - currency
       - discount
       - discounted_price
       - id
@@ -14636,6 +15349,10 @@ components:
         id:
           type: integer
           readOnly: true
+        currency:
+          type: string
+          readOnly: true
+          description: 'ISO currency of the prices: the property''s country''s.'
         property:
           type: string
         name:
@@ -14782,6 +15499,7 @@ components:
       - check_out_time
       - commercial_photography_allowed
       - created_at
+      - currency
       - description
       - discounts
       - has_carbon_monoxide_alarm
@@ -15024,11 +15742,15 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           nullable: true
+        currency:
+          type: string
+          readOnly: true
         created_at:
           type: string
           format: date-time
       required:
       - created_at
+      - currency
       - id
       - property_name
       - reference
@@ -15127,8 +15849,19 @@ components:
           description: 'ISO 3166-1 alpha-2, e.g. GB. Null: every country.'
         name:
           type: string
+        located_in:
+          type: string
+          nullable: true
+          description: 'Where the visitor really is, even where nothing can be listed
+            yet. Null: unknown.'
+        currency:
+          type: string
+          description: The currency of where they are, to show prices in. Display
+            only.
       required:
       - code
+      - currency
+      - located_in
       - name
   securitySchemes:
     jwtAuth:
