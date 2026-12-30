@@ -168,6 +168,7 @@ function backLink(u: StaffUserDetail) {
 
 function ProfileForm({ u, onSaved }: { u: StaffUserDetail; onSaved: (u: StaffUserDetail) => void }) {
   const [form, setForm] = useState({
+    email: u.email,
     first_name: u.first_name,
     last_name: u.last_name,
     phone: u.phone,
@@ -191,6 +192,9 @@ function ProfileForm({ u, onSaved }: { u: StaffUserDetail; onSaved: (u: StaffUse
         className="space-y-4"
       >
         <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Email" error={fields.email} hint="The account's sign-in. Changing it lets them sign in with the new address." className="sm:col-span-2">
+            <input type="email" value={form.email} onChange={(e) => set("email")(e.target.value)} className={inputClass} />
+          </Field>
           <Field label="First name" error={fields.first_name}>
             <input value={form.first_name} onChange={(e) => set("first_name")(e.target.value)} className={inputClass} />
           </Field>
